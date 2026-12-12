@@ -29,7 +29,7 @@ FEATURE_STATE_SRCS := $(MAIN_DIR)/rv_feature_state.c
 # before including the .c. The decide() body itself has no ESP-IDF deps.
 # Simpler: just recompile decide() here via a small shim.
 
-TESTS := test_adaptive_controller test_rv_feature_state test_rv_mesh
+TESTS := test_adaptive_controller test_rv_feature_state test_rv_mesh test_rvf_signature
 
 all: $(TESTS)
 
@@ -46,12 +46,23 @@ test_rv_mesh: test_rv_mesh.c $(MAIN_DIR)/rv_mesh.c $(MAIN_DIR)/rv_mesh.h $(FEATU
 	    test_rv_mesh.c $(MAIN_DIR)/rv_mesh.c $(FEATURE_STATE_SRCS) \
 	    -o $@ $(LDLIBS)
 
+# RVF signature tests compile the firmware parser and upload handler.
+# mbedtls 2.28 names are mapped in rvf_parser_host_tu.c; see that file.
+RVF_STUBS := rvf_host
+test_rvf_signature: test_rvf_signature.c rvf_parser_host_tu.c $(MAIN_DIR)/wasm_upload.c
+	$(CC) -O2 -std=c11 -Wall -Wextra -Wno-unused-parameter -D_POSIX_C_SOURCE=199309L \
+	    -I$(RVF_STUBS) -I$(MAIN_DIR) \
+	    test_rvf_signature.c rvf_parser_host_tu.c $(MAIN_DIR)/wasm_upload.c \
+	    -o $@ $(LDLIBS) -lsodium -lmbedcrypto
+
 check: all
 	./test_adaptive_controller
 	@echo ""
 	./test_rv_feature_state
 	@echo ""
 	./test_rv_mesh
+	@echo ""
+	./test_rvf_signature
 
 clean:
 	rm -f $(TESTS) *.o
