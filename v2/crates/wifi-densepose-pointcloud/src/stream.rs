@@ -256,3 +256,7 @@ async fn index() -> Html<&'static str> {
     Html(VIEWER_HTML)
 }
 
+#[cfg(test)]
+#[path = "cors_origin_tests.rs"]
+mod cors_origin_tests;
+
