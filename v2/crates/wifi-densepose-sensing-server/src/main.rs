@@ -5050,3 +5050,7 @@ mod novelty_tests {
         assert!(ns.last_novelty_score.is_some());
     }
 }
+
+#[cfg(test)]
+#[path = "wasm_event_alloc_tests.rs"]
+mod wasm_event_alloc_tests;
